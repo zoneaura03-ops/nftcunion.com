@@ -7,7 +7,6 @@ tmp/*
 !tmp/.gitkeep
 
 # Secrets
-.env*
 !.env.example
 !.env.test
 
@@ -22,7 +21,6 @@ yarn-error.log
 # Editors specific
 .fleet
 .idea
-.vscode
 
 # Platform specific
 .DS_Store
@@ -30,3 +28,4 @@ yarn-error.log
 storage/
 
 public/uploads/deposit-wallets/*
+config.bat

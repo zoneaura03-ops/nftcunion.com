@@ -3,12 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --webpack",
-    "build": "next build --webpack",
+    "dev": "node init && next dev --webpack",
+    "build": "node init && next build --webpack",
     "db:migrate": "node --env-file=.env scripts/migrate.mjs",
     "test:auth": "node --env-file=.env scripts/auth-smoke.mjs",
     "test:banking": "node --env-file=.env scripts/banking-smoke.mjs",
-    "start": "next start",
+    "start": "node init && next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "prebuild": "node --env-file-if-exists=.env scripts/migrate.mjs --if-configured"
