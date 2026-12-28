@@ -147,16 +147,20 @@ export default function Home() {
               future, one cooperative relationship keeps everything clear.
             </p>
           </div>
-          <div className="mt-14 grid overflow-hidden rounded-[34px] bg-[#f4efe4] lg:grid-cols-[.9fr_1.1fr]">
-            <div className="relative min-h-[320px] sm:min-h-[440px]">
+          <div className="mt-14 grid overflow-hidden rounded-[34px] border border-[#e7e2d7] bg-[#f4efe4] shadow-[0_22px_70px_rgba(11,31,58,.08)] lg:grid-cols-[.9fr_1.1fr]">
+            <div className="group relative min-h-[320px] overflow-hidden sm:min-h-[440px]">
               <Image
-                src="/images/nftcunion-members-editorial-v4.webp"
-                alt="A member reviewing plans with a financial guide"
+                src="/member/campaign-creators-gMsnXqILjp4-unsplash.jpg"
+                alt="A group sharing ideas during a collaborative meeting"
                 fill
                 quality={80}
                 sizes="(min-width:1024px) 45vw,100vw"
-                className="object-cover"
+                className="object-cover transition duration-700 group-hover:scale-[1.025]"
               />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#07182c]/70 via-transparent to-transparent" />
+              <div className="absolute bottom-5 left-5 rounded-full border border-white/20 bg-[#07182c]/70 px-4 py-2 text-[10px] font-semibold uppercase tracking-[.14em] text-white backdrop-blur-md sm:bottom-7 sm:left-7">
+                People at the center
+              </div>
             </div>
             <div className="grid bg-white/55 p-4 sm:grid-cols-2 sm:p-7">
               {products.slice(0, 4).map(([title, benefit, copy], index) => {
@@ -190,8 +194,19 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-[#0b1f3a] px-5 py-24 text-white sm:px-8 lg:py-32">
-        <div className="mx-auto max-w-[1180px]">
+      <section className="relative isolate overflow-hidden bg-[#0b1f3a] px-5 py-24 text-white sm:px-8 lg:py-32">
+        <Image
+          src="/member/amazing_designs-outdoor-living-area-10517292.jpg"
+          alt=""
+          aria-hidden="true"
+          fill
+          quality={80}
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-[#07182c]/82" />
+        <div className="absolute inset-0 bg-[linear-gradient(115deg,rgba(7,24,44,.9)_0%,rgba(11,31,58,.72)_52%,rgba(11,31,58,.9)_100%)]" />
+        <div className="relative z-10 mx-auto max-w-[1180px]">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[.22em] text-[#d8b45b]">
@@ -212,7 +227,7 @@ export default function Home() {
               return (
                 <li
                   key={title}
-                  className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[.055] p-7"
+                  className="relative overflow-hidden rounded-[28px] border border-white/15 bg-[#07182c]/55 p-7 shadow-[0_18px_50px_rgba(0,0,0,.12)] backdrop-blur-sm"
                 >
                   <span className="absolute right-5 top-2 font-serif text-7xl text-white/[.04]">
                     0{index + 1}
@@ -231,15 +246,29 @@ export default function Home() {
 
       <section className="px-5 py-16 sm:px-8 lg:py-20">
         <div className="mx-auto grid max-w-[1180px] gap-14 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
-          <div className="relative min-h-[360px] sm:min-h-[480px] lg:min-h-[560px] overflow-hidden rounded-[12%_36px_12%_36px]">
+          <div className="group relative min-h-[360px] overflow-hidden rounded-[12%_36px_12%_36px] border border-[#dce8e6] shadow-[0_24px_60px_rgba(11,31,58,.12)] sm:min-h-[480px] lg:min-h-[560px]">
             <Image
-              src="/images/nftcunion-security-editorial-v4.webp"
-              alt="Secure mobile account access"
+              src="/member/balanced 2.jpg"
+              alt="A member reviewing a financial dashboard on a laptop"
               fill
               quality={80}
               sizes="(min-width:1024px) 52vw,100vw"
-              className="object-cover"
+              className="object-cover transition duration-700 group-hover:scale-[1.025]"
             />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#07182c]/55 via-transparent to-[#07182c]/10" />
+            <div className="absolute bottom-5 left-5 flex items-center gap-3 rounded-2xl border border-white/60 bg-white/90 px-4 py-3 text-[#0b1f3a] shadow-[0_12px_35px_rgba(7,24,44,.18)] backdrop-blur-md sm:bottom-7 sm:left-7">
+              <span className="grid size-10 place-items-center rounded-xl bg-[#f5ecd7] text-[#9b7529]">
+                <ShieldCheck size={18} />
+              </span>
+              <span>
+                <span className="block text-[9px] font-bold uppercase tracking-[.16em] text-[#9b7529]">
+                  Private by design
+                </span>
+                <span className="mt-1 block text-xs font-semibold">
+                  Secure access, made simple
+                </span>
+              </span>
+            </div>
           </div>
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[.22em] text-[#b58e35]">

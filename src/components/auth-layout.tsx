@@ -16,13 +16,13 @@ export function AuthLayout({
           <Image
             src={
               register
-                ? "/images/nftcunion-auth-towers-v2.webp"
-                : "/images/nftcunion-login-lounge-v2.webp"
+                ? "/member/campaign-creators-gMsnXqILjp4-unsplash.jpg"
+                : "/member/balanced 2.jpg"
             }
             alt={
               register
-                ? "North Fountain member center"
-                : "North Fountain private member lounge"
+                ? "Members meeting together around a conference table"
+                : "A member reviewing a financial dashboard on a laptop"
             }
             fill
             priority

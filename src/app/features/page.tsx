@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import {
   ArrowRight,
   Building2,
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
   title: "Personal Banking Services",
   description: "Explore North Fountain checking, savings, cards, transfers, digital access, and member support services.",
   alternates: { canonical: "/features" },
-  openGraph: { title: "Banking Services | North Fountain Trust Credit Union", description: "Flexible personal banking services built around members and their goals.", url: "/features", images: ["/images/nftcunion-security-editorial-v4.webp"] },
+  openGraph: { title: "Banking Services | North Fountain Trust Credit Union", description: "Flexible personal banking services built around members and their goals.", url: "/features", images: ["/member/redd-francisco-5U_28ojjgms-unsplash.jpg"] },
 };
 
 export default function FeaturesPage() {
@@ -41,33 +42,46 @@ export default function FeaturesPage() {
   return (
     <main className="min-h-screen bg-[#f7f9fc]">
       <PublicHeader />
-      <section className="relative overflow-hidden bg-bank-900 px-5 py-24 text-center text-white sm:px-8 sm:py-32">
-        <div className="absolute -right-24 -top-32 size-[430px] rounded-full bg-bank-600/20 blur-3xl" />
-        <div className="relative mx-auto max-w-[1100px]">
-          <p className="text-xs font-bold uppercase tracking-[.22em] text-[#d8b45b]">
-            Our services
-          </p>
-          <h1 className="mx-auto mt-5 max-w-3xl text-5xl font-normal leading-[1.08] sm:text-6xl">
-            Banking solutions for every ambition.
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-white/65 sm:text-base">
-            From everyday spending to business growth, North Fountain Trust
-            Credit Union brings secure accounts, cards, transfers, lending, and
-            investment tools together in one clear experience.
-          </p>
-          <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-            <AuthTransitionLink
-              href="/register"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[#d8b45b] px-5 py-3 text-sm font-semibold text-[#07182c] hover:bg-[#e7cc88] disabled:cursor-not-allowed disabled:opacity-50 min-w-48"
-            >
-              Open an account <ArrowRight size={16} />
-            </AuthTransitionLink>
-            <AuthTransitionLink
-              href="/login"
-              className="inline-flex min-h-12 min-w-48 items-center justify-center rounded-md border border-white/30 px-5 text-sm font-semibold hover:bg-white/10"
-            >
-              Access your account
-            </AuthTransitionLink>
+      <section className="bg-bank-900 px-5 py-16 text-white sm:px-8 sm:py-20 lg:py-24">
+        <div className="mx-auto grid max-w-[1100px] gap-10 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[.22em] text-[#d8b45b]">
+              Our services
+            </p>
+            <h1 className="mt-5 max-w-3xl text-5xl font-normal leading-[1.08] sm:text-6xl">
+              Banking solutions for every ambition.
+            </h1>
+            <p className="mt-6 max-w-2xl text-sm leading-7 text-white/65 sm:text-base">
+              From everyday spending to business growth, North Fountain Trust
+              Credit Union brings secure accounts, cards, transfers, lending, and
+              investment tools together in one clear experience.
+            </p>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <AuthTransitionLink
+                href="/register"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[#d8b45b] px-5 py-3 text-sm font-semibold text-[#07182c] hover:bg-[#e7cc88] disabled:cursor-not-allowed disabled:opacity-50 min-w-48"
+              >
+                Open an account <ArrowRight size={16} />
+              </AuthTransitionLink>
+              <AuthTransitionLink
+                href="/login"
+                className="inline-flex min-h-12 min-w-48 items-center justify-center rounded-md border border-white/30 px-5 text-sm font-semibold hover:bg-white/10"
+              >
+                Access your account
+              </AuthTransitionLink>
+            </div>
+          </div>
+          <div className="relative min-h-[250px] overflow-hidden rounded-2xl border border-white/15 sm:min-h-[320px] lg:min-h-[380px]">
+            <Image
+              src="/member/redd-francisco-5U_28ojjgms-unsplash.jpg"
+              alt="Colleagues discussing financial plans around a table"
+              fill
+              priority
+              quality={80}
+              sizes="(min-width:1024px) 40vw, 100vw"
+              className="object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#07182c]/65 via-transparent to-transparent" />
           </div>
         </div>
       </section>

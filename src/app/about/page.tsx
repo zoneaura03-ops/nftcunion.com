@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { PublicHeader } from "../../components/public-header";
 import { LanguageSelector } from "../../components/language-selector";
 import { PublicFooter } from "../../components/public-footer";
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   title: "About Our Credit Union",
   description: "Discover North Fountain Trust Credit Union's member-first approach to secure, accessible, and thoughtful digital banking.",
   alternates: { canonical: "/about" },
-  openGraph: { title: "About North Fountain Trust Credit Union", description: "Confidence, access, and progress through member-focused banking.", url: "/about", images: ["/images/nftcunion-members-editorial-v4.webp"] },
+  openGraph: { title: "About North Fountain Trust Credit Union", description: "Confidence, access, and progress through member-focused banking.", url: "/about", images: ["/member/amazing_designs-outdoor-living-area-10517292.jpg"] },
 };
 
 export default function AboutPage() {
@@ -28,6 +29,31 @@ export default function AboutPage() {
           secure digital tools to help individuals and businesses manage money
           clearly wherever they are.
         </p>
+      </section>
+      <section className="mx-auto grid max-w-[1100px] gap-10 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[.95fr_1.05fr] lg:items-center">
+        <div className="relative min-h-[280px] overflow-hidden rounded-2xl sm:min-h-[380px]">
+          <Image
+            src="/member/amazing_designs-outdoor-living-area-10517292.jpg"
+            alt="A welcoming outdoor living space beside a modern home"
+            fill
+            quality={80}
+            sizes="(min-width:1024px) 45vw, 100vw"
+            className="object-cover"
+          />
+        </div>
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[.2em] text-bank-600">
+            Built around real lives
+          </p>
+          <h2 className="mt-4 text-4xl leading-tight text-[#0b1f3a] sm:text-5xl">
+            Supporting the future you are building.
+          </h2>
+          <p className="mt-5 text-sm leading-7 text-neutral-600">
+            Financial needs change over time. We bring personal guidance and
+            secure digital access together to help individuals and businesses
+            make progress at their own pace.
+          </p>
+        </div>
       </section>
       <section className="mx-auto grid max-w-[1100px] gap-6 px-5 py-24 sm:px-8 md:grid-cols-3">
         {[
