@@ -1,5 +1,31 @@
 import nodemailer from "nodemailer";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
+
+type MailAttachment = {
+  filename?: string;
+  path?: string;
+  content?: string | Buffer;
+  contentType?: string;
+  cid?: string;
+};
+
+type MailMessage = {
+  from?: string;
+  to: string | string[];
+  subject: string;
+  text?: string;
+  html?: string;
+  attachments?: MailAttachment[];
+};
+
+function resendApiKey() {
+  return process.env.RESEND_API_KEY?.trim();
+}
+
+function mailFrom() {
+  return process.env.MAIL_FROM || process.env.SMTP_USER;
+}
 
 function mailConfig() {
   const host = process.env.SMTP_HOST;
@@ -7,7 +33,7 @@ function mailConfig() {
   const configuredPassword = process.env.SMTP_PASSWORD;
   if (!host || !user || !configuredPassword)
     throw new Error(
-      "Email delivery is not configured. Add SMTP_HOST, SMTP_USER, and SMTP_PASSWORD.",
+      "Email delivery is not configured. Add RESEND_API_KEY or SMTP_HOST, SMTP_USER, and SMTP_PASSWORD.",
     );
   // Google displays app passwords in groups of four. Those spaces are not
   // part of the SMTP credential.
@@ -23,6 +49,12 @@ function mailConfig() {
 }
 
 export function assertMailConfigured() {
+  if (resendApiKey()) {
+    if (!mailFrom()) {
+      throw new Error("Email delivery is not configured. Add MAIL_FROM.");
+    }
+    return;
+  }
   mailConfig();
 }
 
@@ -36,12 +68,80 @@ function brandLogoAttachment() {
       "images",
       "nftcunion-email-logo-v2.png",
     ),
+    contentType: "image/png",
     cid: brandLogoCid,
   };
 }
 function emailBrandHeader() {
   return `<div style="padding:24px 28px;text-align:center;border-bottom:1px solid #edf0f4"><img src="cid:${brandLogoCid}" alt="North Fountain Trust Credit Union" width="280" style="display:block;max-width:100%;height:auto;margin:0 auto"></div>`;
 }
+
+async function sendMail(message: MailMessage) {
+  const apiKey = resendApiKey();
+  if (!apiKey) {
+    const transporter = nodemailer.createTransport(mailConfig());
+    await transporter.sendMail(message);
+    return;
+  }
+
+  const from = message.from || mailFrom();
+  if (!from) throw new Error("Email delivery is not configured. Add MAIL_FROM.");
+
+  const attachments = await Promise.all(
+    (message.attachments || []).map(async (attachment, index) => {
+      const content =
+        typeof attachment.content === "string"
+          ? Buffer.from(attachment.content)
+          : Buffer.isBuffer(attachment.content)
+            ? attachment.content
+            : attachment.path
+              ? await readFile(attachment.path)
+              : null;
+      if (!content) {
+        throw new Error(
+          `Email attachment ${attachment.filename || index + 1} has no readable content.`,
+        );
+      }
+
+      return {
+        filename: attachment.filename || `attachment-${index + 1}`,
+        content: content.toString("base64"),
+        ...(attachment.contentType
+          ? { content_type: attachment.contentType }
+          : {}),
+        ...(attachment.cid ? { content_id: attachment.cid } : {}),
+      };
+    }),
+  );
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from,
+      to: message.to,
+      subject: message.subject,
+      text: message.text,
+      html: message.html,
+      ...(attachments.length ? { attachments } : {}),
+    }),
+  });
+
+  if (!response.ok) {
+    const details = (await response.json().catch(() => null)) as
+      | { message?: unknown }
+      | null;
+    const reason =
+      typeof details?.message === "string"
+        ? details.message
+        : `request failed with status ${response.status}`;
+    throw new Error(`Resend email failed: ${reason}`);
+  }
+}
+
 export async function sendVerificationEmail(email: string, code: string) {
   const verificationUrl = new URL(
     "/verify",
@@ -49,8 +149,7 @@ export async function sendVerificationEmail(email: string, code: string) {
   );
   verificationUrl.searchParams.set("email", email);
   verificationUrl.searchParams.set("code", code);
-  const transporter = nodemailer.createTransport(mailConfig());
-  await transporter.sendMail({
+  await sendMail({
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to: email,
     subject: "Verify your North Fountain Trust Credit Union email",
@@ -62,8 +161,7 @@ export async function sendVerificationEmail(email: string, code: string) {
 
 export async function sendAccountReadyEmail(email: string) {
   const loginUrl = `${process.env.APP_URL || "http://localhost:3000"}/login`;
-  const transporter = nodemailer.createTransport(mailConfig());
-  await transporter.sendMail({
+  await sendMail({
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to: email,
     subject: "Your North Fountain Trust Credit Union email is verified",
@@ -75,8 +173,7 @@ export async function sendAccountReadyEmail(email: string) {
 export async function sendKycApprovalEmail(email: string, firstName?: string) {
   const loginUrl = `${process.env.APP_URL || "http://localhost:3000"}/login`;
   const greeting = firstName ? `Hello ${firstName},` : "Hello,";
-  const transporter = nodemailer.createTransport(mailConfig());
-  await transporter.sendMail({
+  await sendMail({
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to: email,
     subject:
@@ -88,8 +185,7 @@ export async function sendKycApprovalEmail(email: string, firstName?: string) {
 }
 export async function sendPasswordResetEmail(email: string, token: string) {
   const url = `${process.env.APP_URL || "http://localhost:3000"}/reset-password?token=${encodeURIComponent(token)}`;
-  const transporter = nodemailer.createTransport(mailConfig());
-  await transporter.sendMail({
+  await sendMail({
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to: email,
     subject: "Reset your North Fountain Trust Credit Union password",
@@ -111,8 +207,7 @@ export async function sendTransactionHistoryEmail({
   from: string;
   to: string;
 }) {
-  const transporter = nodemailer.createTransport(mailConfig());
-  await transporter.sendMail({
+  await sendMail({
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to: email,
     subject:
@@ -143,14 +238,13 @@ export async function sendCampaignEmail({
   message: string;
   actionUrl?: string;
 }) {
-  const transporter = nodemailer.createTransport(mailConfig());
   const destination = actionUrl
     ? `${process.env.APP_URL || "http://localhost:3000"}${actionUrl}`
     : `${process.env.APP_URL || "http://localhost:3000"}/dashboard`;
   const safeTitle = escapeEmailHtml(title);
   const safeMessage = escapeEmailHtml(message).replace(/\n/g, "<br>");
   const safeName = escapeEmailHtml(firstName || "Customer");
-  await transporter.sendMail({
+  await sendMail({
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to: email,
     subject: title,
@@ -201,8 +295,7 @@ export async function sendTransferVerificationEmail({
       : event === "verified"
         ? `The ${label.toLowerCase()} for transfer ${reference} was entered successfully.`
         : `Transfer pending. Please contact our customer support for further assistance. Reference: ${reference}.`;
-  const transporter = nodemailer.createTransport(mailConfig());
-  await transporter.sendMail({
+  await sendMail({
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to: email,
     subject,
@@ -229,7 +322,6 @@ export async function sendCreditNotificationEmail({
   balanceAfter?: string;
   reason?: string;
 }) {
-  const transporter = nodemailer.createTransport(mailConfig());
   const subject = `${amount} ${currency} credited to your North Fountain Trust Credit Union account`;
   const processedAt = new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium",
@@ -241,7 +333,7 @@ export async function sendCreditNotificationEmail({
     ? ` Balance after credit: ${balanceAfter} ${currency}.`
     : "";
   const reasonLine = reason ? ` Description: ${reason}.` : "";
-  await transporter.sendMail({
+  await sendMail({
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to: email,
     subject,
