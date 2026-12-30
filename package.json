@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node init && next dev --webpack",
-    "build": "node init && next build --webpack",
+    "build": "node scripts/ensure-build-deps.mjs && node init && next build --webpack",
     "db:migrate": "node --env-file=.env scripts/migrate.mjs",
     "test:auth": "node --env-file=.env scripts/auth-smoke.mjs",
     "test:banking": "node --env-file=.env scripts/banking-smoke.mjs",
