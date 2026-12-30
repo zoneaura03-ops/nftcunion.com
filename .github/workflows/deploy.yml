@@ -46,13 +46,15 @@ jobs:
     steps:
       - name: Prepare SSH
         env:
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SSH_KEY_B64: ${{ secrets.DEPLOY_SSH_KEY_B64 }}
         run: |
           set -euo pipefail
-          test -n "$DEPLOY_SSH_KEY"
+          test -n "$DEPLOY_SSH_KEY_B64"
           install -m 700 -d "$HOME/.ssh"
-          printf '%s\n' "$DEPLOY_SSH_KEY" > "$RUNNER_TEMP/deploy_key"
+          printf '%s' "$DEPLOY_SSH_KEY_B64" | base64 --decode > "$RUNNER_TEMP/deploy_key"
           chmod 600 "$RUNNER_TEMP/deploy_key"
+          ssh-keygen -y -f "$RUNNER_TEMP/deploy_key" > "$RUNNER_TEMP/deploy_key.pub"
+          ssh-keygen -lf "$RUNNER_TEMP/deploy_key.pub" | grep -F 'SHA256:G7OFALbm2W10VBI6EeiZM7yEjA0F/ynyt2DMZA2QH4Y'
           ssh-keyscan -T 15 -t ed25519 da700.is.cc > "$RUNNER_TEMP/known_hosts" 2>/dev/null
           ssh-keygen -lf "$RUNNER_TEMP/known_hosts" | grep -F 'SHA256:vr469hSK3v2bKN+fMCuU/qQUGpbHf6iYyHuryNBXSBg'
           install -m 600 "$RUNNER_TEMP/known_hosts" "$HOME/.ssh/known_hosts"
