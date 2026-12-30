@@ -1,0 +1,67 @@
+name: Test and deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: northfountaincu-production
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: Run checks and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: TypeScript check
+        run: npm run typecheck
+
+      - name: Build without lifecycle scripts or database migrations
+        run: npm run build --ignore-scripts
+
+  deploy:
+    name: Deploy to InterServer
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_SSH_KEY"
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$RUNNER_TEMP/deploy_key"
+          chmod 600 "$RUNNER_TEMP/deploy_key"
+          ssh-keyscan -T 15 -t ed25519 da700.is.cc > "$RUNNER_TEMP/known_hosts" 2>/dev/null
+          ssh-keygen -lf "$RUNNER_TEMP/known_hosts" | grep -F 'SHA256:vr469hSK3v2bKN+fMCuU/qQUGpbHf6iYyHuryNBXSBg'
+          install -m 600 "$RUNNER_TEMP/known_hosts" "$HOME/.ssh/known_hosts"
+
+      - name: Run server deployment script
+        run: |
+          ssh -i "$RUNNER_TEMP/deploy_key" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -p 22 northfou@da700.is.cc \
+            'bash "$HOME/bin/deploy-northfountaincu.sh"'
